@@ -1,0 +1,9 @@
+{{define "content"}}
+{{$cur := .D.Currency}}
+<div class="page-head"><h1>Suppliers</h1>{{if can $ "supervisor"}}<a class="button" href="/suppliers/new">Add supplier</a>{{end}}</div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Supplier</th><th class="num">Deliveries</th><th class="num">Rejected</th><th class="num">Net</th><th class="num">Short</th><th class="num">Claims</th><th class="num">FFA</th><th class="num">Moisture, impurities</th><th class="num">Not paid</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td data-label="Supplier">{{if can $ "supervisor"}}<a href="/suppliers/{{.Supplier.ID}}/edit">{{.Supplier.Label}}</a>{{else}}{{.Supplier.Label}}{{end}}</td><td class="num" data-label="Deliveries"><a href="/deliveries?supplier={{.Supplier.ID}}">{{.Deliveries}}</a></td><td class="num" data-label="Rejected">{{.Rejected}}</td><td class="num" data-label="Net">{{num .Net}} kg</td><td class="num" data-label="Short">{{num .ShortKg}} kg, {{num .ShortPct}}%</td><td class="num" data-label="Claims">{{.Claims}}</td><td class="num" data-label="FFA">{{if .Net}}{{num .FFA}}%, highest {{num .HighestFFA}}%{{else}}–{{end}}</td><td class="num" data-label="Moisture, impurities">{{if .Net}}{{num .MI}}%{{else}}–{{end}}</td><td class="num" data-label="Not paid">{{num .Saved}} {{$cur}}</td><td data-label="State">{{template "inuse" .Supplier.Active}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No suppliers yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Short = invoiced − net weight of finished deliveries. FFA, moisture and impurities are weighted by net weight. Not paid = invoice amount − payable amount.</p>
+{{end}}

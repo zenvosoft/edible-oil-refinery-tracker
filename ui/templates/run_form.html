@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Start packing</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "lot" "Lot, as printed on the pack" "text" "required" "maxlength=30"}}{{choose .D.F "pack_id" "Pack" .D.Packs "required"}}
+{{choose .D.F "tank_id" "Oil from" .D.Tanks "required"}}{{input .D.F "line" "Line" "text" "required" "maxlength=30"}}
+</div>
+<div class="actions"><button type="submit">Start</button><a class="button ghost" href="/runs">Cancel</a></div>
+</form>
+{{end}}

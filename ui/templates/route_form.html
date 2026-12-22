@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add route{{else}}Edit route{{end}}</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}{{input .D.F "note" "Note" "text" "maxlength=200"}}</div>
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

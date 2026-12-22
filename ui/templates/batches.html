@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Refining batches</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/batches/new">Start batch</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{choose .D.F "oil" "Oil" .D.Oils}}{{choose .D.F "state" "State" .D.States}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}{{input .D.F "q" "Number or note" "search"}}<button type="submit">Filter</button></form>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th>Batch</th><th>Oil, route</th><th>Start</th><th class="num">Charge</th><th class="num">FFA</th><th class="num">Yield</th><th class="num">Loss</th><th class="num">Expected</th><th class="num">Factor</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}{{$r := .Result}}<tr><td data-label="Batch"><a href="/batches/{{.ID}}">{{.Number}}</a></td><td data-label="Oil, route">{{.Oil.Code}}, {{.Route.Name}}</td><td data-label="Start">{{datetime .StartedAt}}</td><td class="num" data-label="Charge">{{num .Charge}} kg</td><td class="num" data-label="FFA">{{num .ChargeFFA}}%</td>{{if $r.Complete}}<td class="num" data-label="Yield">{{num $r.Yield}}%</td><td class="num" data-label="Loss">{{num $r.Loss}} kg</td><td class="num" data-label="Expected">{{num $r.Expected}} kg</td><td class="num" data-label="Factor">{{num $r.LossFactor}}</td>{{else}}<td class="num" data-label="Yield">–</td><td class="num" data-label="Loss">–</td><td class="num" data-label="Expected">–</td><td class="num" data-label="Factor">–</td>{{end}}<td data-label="State">{{if .StageNow}}{{badge "info" .StageNow}}{{else}}{{template "bstate" .State}}{{end}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No batches found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Factor = loss in % ÷ FFA of the crude in %. It makes batches with different crude comparable.</p>
+{{end}}

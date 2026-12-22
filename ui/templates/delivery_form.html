@@ -1,0 +1,19 @@
+{{define "content"}}
+<h1>Register tanker</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{choose .D.F "supplier_id" "Supplier" .D.Suppliers "required"}}
+{{choose .D.F "oil_id" "Oil" .D.Oils "required"}}
+{{input .D.F "vehicle" "Vehicle or container" "text" "required" "maxlength=30"}}
+{{input .D.F "document" "Delivery document" "text" "required" "maxlength=40"}}
+{{input .D.F "invoiced" "Invoiced weight, kg" "number" "required" "min=1" "max=100000" "step=any"}}
+{{input .D.F "price" "Price for a tonne" "number" "required" "min=0" "step=any"}}
+{{input .D.F "prev_cargo" "Previous cargo of the tank" "text" "required" "maxlength=60" "list=cargoes"}}
+</div>
+<datalist id="cargoes">{{range .D.Cargoes}}<option value="{{.}}">{{end}}</datalist>
+{{checkbox .D.F "seals_ok" "Seals are intact and match the document"}}
+<p class="hint">{{if .D.Cargoes}}The previous cargo must be on the list in the plant rules. Otherwise the tanker cannot be accepted.{{else}}The list of accepted previous cargoes is empty. A production manager fills it in the plant rules before a tanker can be accepted.{{end}}</p>
+<div class="actions"><button type="submit">Register</button><a class="button ghost" href="/deliveries">Cancel</a></div>
+</form>
+{{end}}

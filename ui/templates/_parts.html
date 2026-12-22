@@ -1,0 +1,23 @@
+{{define "dstate"}}{{if eq . "arrived"}}{{badge "warn" "On site"}}{{else if eq . "accepted"}}{{badge "info" "Discharging"}}{{else if eq . "done"}}{{badge "good" "In tank"}}{{else}}{{badge "bad" "Rejected"}}{{end}}{{end}}
+{{define "bstate"}}{{if eq . "running"}}{{badge "info" "Running"}}{{else if eq . "testing"}}{{badge "warn" "To test and release"}}{{else if eq . "released"}}{{badge "good" "Released"}}{{else if eq . "recycled"}}{{badge "bad" "Back to crude"}}{{else}}{{badge "muted" "Cancelled"}}{{end}}{{end}}
+{{define "rstate"}}{{if eq . "running"}}{{badge "info" "Running"}}{{else if eq . "done"}}{{badge "good" "Finished"}}{{else}}{{badge "muted" "Cancelled"}}{{end}}{{end}}
+{{define "inuse"}}{{if .}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Inactive"}}{{end}}{{end}}
+{{define "kind"}}{{if eq . "crude"}}Crude oil{{else if eq . "refined"}}Refined oil{{else}}By-products{{end}}{{end}}
+{{define "tankcard"}}<a class="tank {{.Tank.Kind}}" href="/tanks/{{.Tank.ID}}"><span class="shell-t"><span class="fill" style="height:{{printf "%.1f" .Level}}%"></span></span><span class="tank-text"><strong>{{.Tank.Code}}</strong>{{if .Oil.Code}} {{.Oil.Code}}{{end}}<br>{{num .Stock.Kg}} kg<br><small>{{pct .Level}} of {{num .Tank.Capacity}} kg{{if and (eq .Tank.Kind "crude") (gt .Stock.Kg 0.0)}}, FFA {{num .Stock.FFA}}%{{end}}</small></span></a>{{end}}
+{{define "trace"}}
+{{if .Deliveries}}<h3>Crude deliveries</h3><div class="table-wrap"><table class="stack"><thead><tr><th>Delivery</th><th>Supplier</th><th>Vehicle, document</th><th>Arrival</th><th class="num">FFA</th></tr></thead><tbody>
+{{range .Deliveries}}<tr><td data-label="Delivery"><a href="/deliveries/{{.ID}}">{{.Number}}</a></td><td data-label="Supplier">{{.Supplier.Name}}</td><td data-label="Vehicle, document">{{.Vehicle}}, {{.Document}}</td><td data-label="Arrival">{{datetime .ArrivedAt}}</td><td class="num" data-label="FFA">{{num .FFA}}%</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .Batches}}<h3>Refining batches</h3><div class="table-wrap"><table class="stack"><thead><tr><th>Batch</th><th>Route</th><th>Start</th><th>State</th></tr></thead><tbody>
+{{range .Batches}}<tr><td data-label="Batch"><a href="/batches/{{.ID}}">{{.Number}}</a></td><td data-label="Route">{{.Route.Name}}</td><td data-label="Start">{{datetime .StartedAt}}</td><td data-label="State">{{template "bstate" .State}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .Runs}}<h3>Packed lots</h3><div class="table-wrap"><table class="stack"><thead><tr><th>Lot</th><th>Pack</th><th>Start</th><th class="num">Good packs</th><th>State</th></tr></thead><tbody>
+{{range .Runs}}<tr><td data-label="Lot"><a href="/runs/{{.ID}}">{{.Lot}}</a></td><td data-label="Pack">{{.Pack.Label}}</td><td data-label="Start">{{datetime .StartedAt}}</td><td class="num" data-label="Good packs">{{.Packs}}</td><td data-label="State">{{template "rstate" .State}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .Empty}}<p class="card empty">Nothing yet.</p>{{end}}
+{{end}}
+{{define "history"}}
+<h2>History</h2>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td data-label="When">{{datetime .CreatedAt}}</td><td data-label="Who">{{.Actor}}</td><td data-label="Action">{{.Action}}</td><td data-label="Detail">{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+{{define "balrow"}}<td class="num" data-label="Opening">{{num .Opening}}</td><td class="num" data-label="Delivered">{{num .In}}</td><td class="num" data-label="From refining">{{num .Made}}</td><td class="num" data-label="Pumped back">{{num .Back}}</td><td class="num" data-label="Charged, packed">{{num .Used}}</td><td class="num" data-label="Shipped">{{num .Shipped}}</td><td class="num" data-label="Stock counts">{{num .Counted}}</td><td class="num" data-label="Closing"><strong>{{num .Closing}}</strong></td>{{end}}

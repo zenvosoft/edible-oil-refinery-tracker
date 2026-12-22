@@ -1,0 +1,10 @@
+{{define "content"}}
+{{$boss := can $ "supervisor"}}{{$r := .D.Route}}
+<div class="page-head"><h1>{{$r.Name}} {{template "inuse" $r.Active}}</h1>{{if $boss}}<div class="actions"><a class="button" href="/routes/{{$r.ID}}/stages/new">Add stage</a><a class="button ghost" href="/routes/{{$r.ID}}/edit">Edit route</a></div>{{end}}</div>
+{{if $r.Note}}<p>{{$r.Note}}</p>{{end}}
+<div class="table-wrap"><table class="stack"><thead><tr><th>Stage</th><th>By-product</th><th class="num">Fixed loss</th><th class="num">Loss for each kg FFA removed</th><th class="num">Oil in 100 kg earth</th><th></th></tr></thead>
+<tbody>{{range .D.Stages}}<tr><td data-label="Stage">{{.Seq}} {{.Name}}</td><td data-label="By-product">{{if .ByProduct}}{{.ByProduct}}{{else}}–{{end}}</td><td class="num" data-label="Fixed loss">{{num .Fixed}}%</td><td class="num" data-label="For 1 kg FFA">{{num .Factor}} kg</td><td class="num" data-label="In 100 kg earth">{{num .Retention}} kg</td><td>{{if $boss}}<div class="actions"><a href="/stages/{{.ID}}/edit">Edit</a><form method="post" action="/stages/{{.ID}}/delete" data-confirm="Remove this stage?">{{csrf $}}<button class="ghost small" type="submit">Remove</button></form></div>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No stages yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Expected loss = in × fixed loss + in × (FFA in − FFA out) × factor + earth × oil it holds. Set the figures from your own trials or the guarantee values of the plant supplier.</p>
+{{template "history" .D.History}}
+{{end}}

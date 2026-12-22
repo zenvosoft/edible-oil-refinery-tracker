@@ -1,0 +1,10 @@
+{{define "content"}}
+<h1>Plant rules</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D}}
+<div class="form-grid">{{input .D "currency" "Currency" "text" "required" "maxlength=5"}}{{input .D "weigh_tol" "Weighing tolerance, % of the invoiced weight" "number" "required" "min=0" "max=10" "step=any"}}{{input .D "balance_limit" "Refining: limit for oil not accounted for, %" "number" "required" "min=0" "max=20" "step=any"}}{{input .D "pack_limit" "Packing: loss that needs a cause, %" "number" "required" "min=0" "max=20" "step=any"}}</div>
+{{textarea .D "prev_cargoes" "Accepted previous cargoes of tankers, one in a row"}}
+<p class="hint">Take the previous cargoes from the list that your contract or your authority names. A tanker with another previous cargo cannot be accepted. New limits apply to deliveries, batches and lots that start from now on.</p>
+<button type="submit">Save</button>
+</form>
+{{end}}

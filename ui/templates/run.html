@@ -1,0 +1,23 @@
+{{define "content"}}
+{{$r := .D.Run}}{{$v := .D.Result}}{{$f := .D.F}}{{$open := and (eq $r.State "running") (can $ "operator")}}
+<div class="page-head"><h1>Lot {{$r.Lot}} {{template "rstate" $r.State}}</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button></div></div>
+<p>{{.D.Pack.Label}} on {{$r.Line}} from <a href="/tanks/{{$r.TankID}}">{{.D.Tank.Label}}</a>, started {{datetime $r.StartedAt}}. Best before {{date $r.BestBy}}.{{if $r.Cause}} Cause: {{$r.Cause}}.{{end}}</p>
+<div class="stats">
+<div class="stat"><strong>{{num $r.NominalG}} g</strong><span>Nominal net weight, lightest pack {{num $r.LowestG}} g</span></div>
+<div class="stat{{if $v.Low}} bad{{end}}"><strong>{{if $v.Checks}}{{num $v.Mean}} g{{else}}–{{end}}</strong><span>Mean of {{$v.Checks}} checked packs{{if $v.Low}}, {{$v.Low}} too light{{end}}{{if .D.Spread}}, spread {{num .D.Spread}} g{{end}}</span></div>
+{{if eq $r.State "done"}}<div class="stat"><strong>{{$r.Packs}}</strong><span>Good packs: {{.D.Cases}} cases{{if .D.Loose}} and {{.D.Loose}} packs{{end}}, {{$r.Rejects}} rejected</span></div>
+<div class="stat"><strong>{{num $v.Giveaway}} kg</strong><span>{{if $v.Checks}}Given away in the packs{{else}}Giveaway unknown, no pack was checked{{end}}</span></div>
+<div class="stat"><strong>{{num $v.Loss}} kg</strong><span>Loss, {{num .D.LossPct}}% of {{num $r.Used}} kg used</span></div>
+<div class="stat"><strong>{{num $v.Cost}} {{.D.Currency}}</strong><span>Cost of loss and giveaway</span></div>{{end}}
+</div>
+<p class="hint">Nominal weight = litres × density at 20 °C. Oil in packs = good packs × mean net weight. Giveaway = good packs × (mean − nominal). Loss = oil used − oil in packs. This is a production figure, not a legal check of fill quantities.</p>
+{{if $open}}<div class="grid two no-print">
+<form method="post" action="/runs/{{$r.ID}}/checks" class="card">{{csrf $}}<h2>Check a pack</h2>{{input $f "net_g" "Net weight without the empty pack, g" "number" "required" "min=0.1" "step=any"}}<button type="submit">Save weight</button></form>
+<form method="post" action="/runs/{{$r.ID}}/finish" class="card">{{csrf $}}<h2>Finish the lot</h2><div class="form-grid">{{input $f "used" "Oil used, kg (meter)" "number" "required" "min=0.001" "step=any"}}{{input $f "packs" "Good packs" "number" "required" "min=0"}}{{input $f "rejects" "Rejected packs" "number" "min=0"}}{{input $f "cause" (printf "Cause, if more than %g%% is lost" $r.Limit) "text" "maxlength=300"}}</div><button type="submit">Finish</button></form>
+<form method="post" action="/runs/{{$r.ID}}/cancel" class="card" data-confirm="Cancel this lot?">{{csrf $}}<h2>Cancel the lot</h2>{{input $f "reason" "Reason" "text" "required" "maxlength=300"}}<button class="danger" type="submit">Cancel lot</button></form></div>{{end}}
+{{if .D.Weights}}<h2>Checked packs</h2><p class="checks">{{range .D.Weights}}<span class="{{if lt .NetG $r.LowestG}}low{{end}}" title="{{datetime .CreatedAt}}, {{.By}}">{{num .NetG}} g</span>{{end}}</p>{{end}}
+<h2>Made of</h2>
+<p class="hint">Oil mixes in a tank. The list holds everything that came into the tanks since they were last empty.</p>
+{{template "trace" .D.Sources}}
+{{template "history" .D.History}}
+{{end}}

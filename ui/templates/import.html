@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>Import weights</h1>
+<form method="post" class="card" enctype="multipart/form-data">
+{{csrf $}}{{formerror .D}}
+<div class="field"><label for="file">CSV file of the weighbridge</label><input id="file" type="file" name="file" accept=".csv,.txt,text/csv"></div>
+{{textarea .D "text" "or paste the lines"}}
+<button type="submit">Import</button>
+</form>
+<section class="card"><h2>Format</h2>
+<pre>delivery,weighing,kg
+D-0001,full,40280
+D-0002,empty,15110</pre>
+<p class="hint">full is possible while the delivery is on site, empty after it was accepted. The empty weight puts the oil into the tank. Semicolons with decimal commas are accepted. If one line is wrong, nothing is booked.</p></section>
+{{end}}

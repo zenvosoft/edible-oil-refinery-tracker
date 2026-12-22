@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add oil{{else}}Edit oil{{end}}</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}
+{{input .D.F "density" "Density at 20 °C, kg/L" "number" "required" "min=0.7" "max=1.1" "step=any"}}{{input .D.F "expansion" "Less density for each °C, kg/L" "number" "required" "min=0" "max=0.002" "step=any"}}</div>
+<h2>Crude oil</h2><div class="form-grid">{{input .D.F "max_ffa" "Highest FFA, %" "number" "required" "min=0" "max=100" "step=any"}}{{input .D.F "max_mi" "Highest moisture and impurities, %" "number" "required" "min=0" "max=100" "step=any"}}{{input .D.F "max_p" "Highest phosphorus, mg/kg (empty = not tested)" "number" "min=0" "step=any"}}
+{{input .D.F "basis_ffa" "The price is for FFA up to, %" "number" "required" "min=0" "max=100" "step=any"}}{{input .D.F "deduct" "Price deduction for each % FFA above, %" "number" "required" "min=0" "max=100" "step=any"}}</div>
+<h2>Refined oil</h2><div class="form-grid">{{input .D.F "spec_ffa" "Highest FFA, %" "number" "required" "min=0" "max=100" "step=any"}}{{input .D.F "spec_pv" "Highest peroxide value, meq/kg" "number" "required" "min=0" "step=any"}}{{input .D.F "spec_red" "Highest red colour" "number" "required" "min=0" "step=any"}}{{input .D.F "spec_moist" "Highest moisture, %" "number" "required" "min=0" "max=100" "step=any"}}</div>
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<p class="hint">Take the limits from your contracts, your product specification and the food law of your country. Contract figures are copied into a delivery when it arrives.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add pack{{else}}Edit pack{{end}}</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}{{choose .D.F "oil_id" "Oil" .D.Oils "required"}}
+{{input .D.F "litres" "Content, litres" "number" "required" "min=0.01" "max=1500" "step=any"}}{{input .D.F "under" "Shortage allowed in a single pack, g" "number" "required" "min=0" "step=any"}}{{input .D.F "per_case" "Packs in a case" "number" "required" "min=1"}}{{input .D.F "months" "Shelf life, months" "number" "required" "min=1" "max=120"}}</div>
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<p class="hint">Take the allowed shortage from the rules for prepacked goods in the country where you sell.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

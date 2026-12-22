@@ -1,0 +1,24 @@
+{{define "content"}}
+{{$t := .D.Tank}}{{$s := .D.Stock}}{{$f := .D.F}}
+<div class="page-head"><h1>Tank {{$t.Label}} {{template "inuse" $t.Active}}</h1>{{if can $ "supervisor"}}<a class="button ghost" href="/tanks/{{$t.ID}}/edit">Edit</a>{{end}}</div>
+<div class="stats">
+<div class="stat"><strong>{{num $s.Kg}} kg</strong><span>{{template "kind" $t.Kind}}{{if .D.Oil.Code}}, {{.D.Oil.Label}}{{end}}</span></div>
+<div class="stat"><strong>{{pct .D.Level}}</strong><span>of {{num $t.Capacity}} kg, {{num .D.Free}} kg free</span></div>
+{{if .D.Oil.Code}}<div class="stat"><strong>{{num $s.FFA}}%</strong><span>Average FFA</span></div>
+<div class="stat"><strong>{{num $s.MI}}%</strong><span>Average moisture{{if eq $t.Kind "crude"}} and impurities{{end}}</span></div>
+<div class="stat"><strong>{{num $s.Cost}} {{.D.Currency}}</strong><span>Average cost of a tonne</span></div>{{end}}
+</div>
+{{if can $ "operator"}}<div class="grid two no-print">
+<form method="post" action="/tanks/{{$t.ID}}/count" class="card">{{csrf $}}<h2>Stock count</h2><div class="form-grid">{{input $f "measured" "Measured, kg" "number" "min=0" "step=any"}}{{if .D.Oil.Code}}{{input $f "litres" "or measured, litres" "number" "min=0" "step=any"}}{{input $f "temp" "Temperature of the oil, °C" "number" "min=-20" "max=280" "step=any"}}{{end}}</div><button type="submit">Save count</button>{{if .D.Oil.Code}}<p class="hint">Kilograms = litres × ({{.D.Oil.DensityText}} − {{.D.Oil.ExpansionText}} × (temperature − 20)).</p>{{end}}</form>
+{{if ne $t.Kind "crude"}}<form method="post" action="/tanks/{{$t.ID}}/ship" class="card">{{csrf $}}<h2>Ship in bulk</h2><div class="form-grid">{{input $f "kg" "Weight, kg" "number" "required" "min=0.001" "step=any"}}{{input $f "note" "Customer and document" "text" "required" "maxlength=120"}}</div><button type="submit">Book shipment</button></form>{{else}}<section class="card"><h2>Refine this oil</h2><p>The charge takes the average quality and cost of the tank with it.</p><a class="button" href="/batches/new?tank={{$t.ID}}">Start batch</a></section>{{end}}
+</div>{{end}}
+{{if .D.Counts}}<h2>Stock counts</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>When</th><th>By</th><th class="num">Measured</th><th class="num">Book</th><th class="num">Difference</th><th>State</th></tr></thead><tbody>
+{{range .D.Counts}}<tr><td data-label="When">{{datetime .At}}</td><td data-label="By">{{.By}}</td><td class="num" data-label="Measured">{{num .Measured}} kg{{if .Litres}}<br><small>{{num .Litres}} L at {{num .Temp}} °C</small>{{end}}</td><td class="num" data-label="Book">{{num .Book}} kg</td><td class="num" data-label="Difference">{{num .Diff}} kg</td><td data-label="State">{{if eq .State "open"}}{{if can $ "supervisor"}}<form method="post" action="/counts/{{.ID}}/post" class="inline">{{csrf $}}<div class="field"><label for="r{{.ID}}">Reason</label><input id="r{{.ID}}" name="reason" required maxlength="300"></div><button type="submit">Post difference</button><button class="ghost" type="submit" formaction="/counts/{{.ID}}/drop">Drop count</button></form>{{else}}{{badge "warn" "To decide"}}{{end}}{{else}}<span>{{if eq .State "posted"}}{{badge "good" "Posted"}}{{else}}{{badge "muted" "Dropped"}}{{end}} {{.Reason}} <small>({{.ClosedBy}})</small></span>{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}
+<h2>Movements</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>When</th><th>What</th><th>Record</th><th class="num">kg</th><th class="num">After it</th><th>By</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td data-label="When">{{datetime .At}}</td><td data-label="What">{{.Kind}}</td><td data-label="Record">{{if .Link}}<a href="{{.Link}}">{{.Note}}</a>{{else}}{{.Note}}{{end}}</td><td class="num{{if lt .Kg 0.0}} neg{{end}}" data-label="kg">{{num .Kg}}</td><td class="num" data-label="After it">{{num .Balance}}</td><td data-label="By">{{.By}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No movements yet.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{template "history" .D.History}}
+{{end}}

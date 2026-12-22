@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Oils</h1>{{if can $ "supervisor"}}<a class="button" href="/oils/new">Add oil</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Oil</th><th class="num">Density at 20 °C</th><th>Crude is accepted up to</th><th>Contract</th><th>Refined oil is good up to</th><th>State</th></tr></thead>
+<tbody>{{range .D}}<tr><td data-label="Oil">{{if can $ "supervisor"}}<a href="/oils/{{.ID}}/edit">{{.Label}}</a>{{else}}{{.Label}}{{end}}</td><td class="num" data-label="Density">{{.DensityText}} kg/L</td><td data-label="Crude up to">FFA {{num .MaxFFA}}%, moisture and impurities {{num .MaxMI}}%{{if .MaxP}}, phosphorus {{num .MaxP}} mg/kg{{end}}</td><td data-label="Contract">{{num .Deduct}}% off for each % FFA above {{num .BasisFFA}}%</td><td data-label="Refined up to">FFA {{num .SpecFFA}}%, peroxide {{num .SpecPV}}, red {{num .SpecRed}}, moisture {{num .SpecMoist}}%</td><td data-label="State">{{template "inuse" .Active}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No oils yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

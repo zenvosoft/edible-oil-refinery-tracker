@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add stage{{else}}Edit stage{{end}}</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "seq" "Position" "number" "required" "min=1" "max=20"}}{{input .D.F "name" "Stage" "text" "required" "maxlength=40"}}{{input .D.F "by_product" "By-product, for example soapstock" "text" "maxlength=40"}}
+{{input .D.F "fixed" "Fixed loss, % of the oil" "number" "required" "min=0" "max=50" "step=any"}}{{input .D.F "factor" "Loss for each kg FFA removed, kg" "number" "required" "min=0" "max=20" "step=any"}}{{input .D.F "retention" "Oil held by 100 kg bleaching earth, kg (0 = no earth)" "number" "required" "min=0" "max=100" "step=any"}}</div>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

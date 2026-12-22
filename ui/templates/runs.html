@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Packing</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/runs/new">Start packing</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{choose .D.F "oil" "Oil" .D.Oils}}{{choose .D.F "state" "State" .D.States}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}{{input .D.F "q" "Lot or line" "search"}}<button type="submit">Filter</button></form>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Lot</th><th>Pack</th><th>Tank, line</th><th>Start</th><th class="num">Good packs</th><th class="num">Oil used</th><th class="num">Giveaway</th><th class="num">Loss</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td data-label="Lot"><a href="/runs/{{.ID}}">{{.Lot}}</a></td><td data-label="Pack">{{.Pack.Label}}</td><td data-label="Tank, line">{{.Tank.Code}}, {{.Line}}</td><td data-label="Start">{{datetime .StartedAt}}</td>{{if eq .State "done"}}<td class="num" data-label="Good packs">{{.Packs}}</td><td class="num" data-label="Oil used">{{num .Used}} kg</td><td class="num" data-label="Giveaway">{{if .Result.Checks}}{{num .Result.Giveaway}} kg{{else}}not checked{{end}}</td><td class="num" data-label="Loss">{{num .Result.Loss}} kg, {{num .LossPct}}%</td>{{else}}<td class="num" data-label="Good packs">–</td><td class="num" data-label="Oil used">–</td><td class="num" data-label="Giveaway">–</td><td class="num" data-label="Loss">–</td>{{end}}<td data-label="State">{{template "rstate" .State}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No lots found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Tanks</h1>{{if can $ "supervisor"}}<a class="button" href="/tanks/new">Add tank</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Tank</th><th>Kind</th><th>Oil</th><th class="num">Content</th><th class="num">At 20 °C</th><th class="num">Free</th><th class="num">FFA</th><th>State</th></tr></thead>
+<tbody>{{range .D}}<tr><td data-label="Tank"><a href="/tanks/{{.Tank.ID}}">{{.Tank.Label}}</a></td><td data-label="Kind">{{template "kind" .Tank.Kind}}</td><td data-label="Oil">{{if .Oil.Code}}{{.Oil.Label}}{{else}}–{{end}}</td><td class="num" data-label="Content">{{num .Stock.Kg}} kg</td><td class="num" data-label="At 20 °C">{{if .Oil.Code}}{{num .Litres}} L{{else}}–{{end}}</td><td class="num" data-label="Free">{{num .Free}} kg</td><td class="num" data-label="FFA">{{if .Oil.Code}}{{num .Stock.FFA}}%{{else}}–{{end}}</td><td data-label="State">{{template "inuse" .Tank.Active}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No tanks yet. Add the oils first.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Litres at 20 °C = kilograms ÷ density at 20 °C. FFA is the average of what was mixed in the tank.</p>
+{{end}}

@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Crude intake</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/deliveries/new">Register tanker</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{choose .D.F "oil" "Oil" .D.Oils}}{{choose .D.F "supplier" "Supplier" .D.Suppliers}}{{choose .D.F "state" "State" .D.States}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}{{input .D.F "q" "Number, vehicle, document" "search"}}<button type="submit">Filter</button></form>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th>Delivery</th><th>Arrival</th><th>Supplier</th><th>Oil</th><th>Vehicle</th><th class="num">Invoiced</th><th class="num">Net</th><th class="num">Short</th><th class="num">FFA</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td data-label="Delivery"><a href="/deliveries/{{.ID}}">{{.Number}}</a></td><td data-label="Arrival">{{datetime .ArrivedAt}}</td><td data-label="Supplier">{{.Supplier.Code}}</td><td data-label="Oil">{{.Oil.Code}}</td><td data-label="Vehicle">{{.Vehicle}}</td><td class="num" data-label="Invoiced">{{num .Invoiced}} kg</td><td class="num" data-label="Net">{{if .Net}}{{num .Net}} kg{{else}}–{{end}}</td><td class="num{{if .Claim}} neg{{end}}" data-label="Short">{{if .Net}}{{num .Short}} kg, {{num .ShortPct}}%{{else}}–{{end}}</td><td class="num" data-label="FFA">{{if .Tested}}{{num .FFA}}%{{else}}–{{end}}</td><td data-label="State">{{template "dstate" .State}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No deliveries found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

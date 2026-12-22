@@ -1,0 +1,30 @@
+{{define "content"}}
+{{$d := .D.Delivery}}{{$f := .D.F}}{{$cur := .D.Currency}}
+<div class="page-head"><h1>Delivery {{$d.Number}} {{template "dstate" $d.State}}</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button></div></div>
+<dl class="facts card">
+<dt>Oil</dt><dd>{{.D.Oil.Label}}</dd><dt>Supplier</dt><dd>{{.D.Supplier.Label}}</dd><dt>Vehicle, document</dt><dd>{{$d.Vehicle}}, {{$d.Document}}</dd>
+<dt>Arrival</dt><dd>{{datetime $d.ArrivedAt}}</dd><dt>Previous cargo</dt><dd>{{$d.PrevCargo}}</dd><dt>Seals</dt><dd>{{if $d.SealsOK}}Intact{{else}}Not intact{{end}}</dd>
+{{if $d.TankID}}<dt>Tank</dt><dd><a href="/tanks/{{$d.TankID}}">{{.D.Tank.Label}}</a></dd>{{end}}
+{{if $d.DecidedBy}}<dt>Decision by</dt><dd>{{$d.DecidedBy}}</dd>{{end}}{{if $d.Reason}}<dt>Reason</dt><dd>{{$d.Reason}}</dd>{{end}}</dl>
+{{if or .D.Hard .D.Soft}}<section class="card findings"><h2>Check before the oil goes into the tank</h2><ul>{{range .D.Hard}}<li><strong>{{.}} This cannot be overruled.</strong></li>{{end}}{{range .D.Soft}}<li>{{.}} A production manager can accept it with a reason.</li>{{end}}</ul></section>{{end}}
+<div class="grid two">
+<section class="card"><h2>Weight</h2><dl class="facts">
+<dt>Invoiced</dt><dd>{{num $d.Invoiced}} kg</dd><dt>Full</dt><dd>{{if $d.Gross}}{{num $d.Gross}} kg{{else}}–{{end}}</dd><dt>Empty</dt><dd>{{if $d.Tare}}{{num $d.Tare}} kg{{else}}–{{end}}</dd>
+{{if $d.Net}}<dt>Net = full − empty</dt><dd><strong>{{num $d.Net}} kg</strong></dd><dt>Short</dt><dd>{{num $d.Short}} kg, {{num $d.ShortPct}}% {{if $d.Claim}}{{badge "bad" "Claim"}}{{else}}{{badge "good" "Within tolerance"}}{{end}}</dd>{{end}}</dl>
+<p class="hint">Weighing tolerance for this delivery: {{num $d.WeighTol}}% of the invoiced weight.</p></section>
+<section class="card"><h2>Quality</h2>{{if $d.Tested}}<dl class="facts"><dt>FFA</dt><dd>{{num $d.FFA}}% (limit {{num .D.Oil.MaxFFA}}%)</dd><dt>Moisture, impurities</dt><dd>{{num $d.MI}}% (limit {{num .D.Oil.MaxMI}}%)</dd>{{if .D.Oil.MaxP}}<dt>Phosphorus</dt><dd>{{num $d.P}} mg/kg (limit {{num .D.Oil.MaxP}})</dd>{{end}}<dt>Tested by</dt><dd>{{$d.TestedBy}}</dd></dl>{{else}}<p class="empty">No laboratory result yet.</p>{{end}}</section>
+{{if $d.Net}}<section class="card"><h2>To pay</h2><dl class="facts"><dt>Weight to pay</dt><dd>{{num $d.PayKg}} kg</dd><dt>Price</dt><dd>{{num $d.Price}} {{$cur}} for a tonne</dd><dt>Quality deduction</dt><dd>{{num $d.DeductPct}}%</dd><dt>Payable</dt><dd><strong>{{num $d.Payable}} {{$cur}}</strong></dd><dt>Less than invoiced</dt><dd>{{num $d.Saved}} {{$cur}}</dd></dl>
+<p class="hint">Weight to pay = net weight if the shortage is above the tolerance, otherwise the invoiced weight. Deduction = (FFA − {{num $d.BasisFFA}}%) × {{num $d.Deduct}}, never below zero.</p></section>{{end}}
+</div>
+{{if can $ "operator"}}<div class="grid two no-print">
+{{if eq $d.State "arrived"}}
+<form method="post" action="/deliveries/{{$d.ID}}/full" class="card">{{csrf $}}<h2>1 Weigh full</h2>{{input $f "kg" "Full vehicle, kg" "number" "required" "min=1" "step=any"}}<button type="submit">Save weight</button></form>
+<form method="post" action="/deliveries/{{$d.ID}}/test" class="card">{{csrf $}}<h2>2 Laboratory</h2><div class="form-grid">{{input $f "ffa" "FFA, %" "number" "required" "min=0" "max=100" "step=any"}}{{input $f "mi" "Moisture and impurities, %" "number" "required" "min=0" "max=100" "step=any"}}{{input $f "p" "Phosphorus, mg/kg" "number" "min=0" "step=any"}}</div><button type="submit">Save result</button></form>
+{{if not .D.Hard}}<form method="post" action="/deliveries/{{$d.ID}}/accept" class="card">{{csrf $}}<h2>3 Accept</h2>{{choose $f "tank_id" "Discharge into" .D.Tanks "required"}}{{if .D.Soft}}{{input $f "reason" "Reason to accept in spite of the findings" "text" "maxlength=300"}}{{end}}<button type="submit">Accept</button></form>{{end}}{{end}}
+{{if eq $d.State "accepted"}}<form method="post" action="/deliveries/{{$d.ID}}/empty" class="card">{{csrf $}}<h2>4 Weigh empty</h2>{{input $f "kg" "Empty vehicle, kg" "number" "required" "min=1" "step=any"}}<button type="submit">Save and book into the tank</button></form>{{end}}
+{{if or (eq $d.State "arrived") (eq $d.State "accepted")}}<form method="post" action="/deliveries/{{$d.ID}}/reject" class="card" data-confirm="Reject this delivery?">{{csrf $}}<h2>Reject</h2>{{input $f "reason" "Reason" "text" "required" "maxlength=300"}}<button class="danger" type="submit">Reject</button></form>{{end}}
+{{if and (eq $d.State "done") (can $ "supervisor")}}<form method="post" action="/deliveries/{{$d.ID}}/correct" class="card">{{csrf $}}<h2>Correct the weights</h2><div class="form-grid">{{input $f "gross" "Full vehicle, kg" "number" "required" "min=1" "step=any"}}{{input $f "tare" "Empty vehicle, kg" "number" "required" "min=1" "step=any"}}{{input $f "reason" "Reason" "text" "required" "maxlength=300"}}</div><button class="ghost" type="submit">Correct</button><p class="hint">The difference is booked into or out of the tank. Batches that have started keep the quality and cost they were charged with.</p></form>{{end}}
+</div>{{end}}
+{{if eq $d.State "done"}}<h2>Where this oil can be</h2>{{template "trace" .D.Trace}}{{end}}
+{{template "history" .D.History}}
+{{end}}

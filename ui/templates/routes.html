@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Refining routes</h1>{{if can $ "supervisor"}}<a class="button" href="/routes/new">Add route</a>{{end}}</div>
+{{range .D}}<section class="card"><h2><a href="/routes/{{.Route.ID}}">{{.Route.Name}}</a> {{template "inuse" .Route.Active}}</h2>{{if .Route.Note}}<p>{{.Route.Note}}</p>{{end}}{{if .Stages}}<ol class="flowline">{{range .Stages}}<li><strong>{{.Seq}} {{.Name}}</strong><span>{{if .ByProduct}}{{.ByProduct}}{{else}}no by-product{{end}}</span></li>{{end}}</ol>{{else}}<p class="hint">No stages yet.</p>{{end}}</section>
+{{else}}<p class="card empty">No routes yet. Add one for chemical refining and one for physical refining, for example.</p>{{end}}
+{{end}}

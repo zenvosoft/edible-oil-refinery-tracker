@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Packs</h1>{{if can $ "supervisor"}}<a class="button" href="/packs/new">Add pack</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Pack</th><th>Oil</th><th class="num">Content</th><th class="num">Net weight</th><th class="num">Allowed shortage</th><th class="num">In a case</th><th class="num">Shelf life</th><th>State</th></tr></thead>
+<tbody>{{range .D}}<tr><td data-label="Pack">{{if can $ "supervisor"}}<a href="/packs/{{.ID}}/edit">{{.Label}}</a>{{else}}{{.Label}}{{end}}</td><td data-label="Oil">{{.Oil.Code}}</td><td class="num" data-label="Content">{{num .Litres}} L</td><td class="num" data-label="Net weight">{{num .NominalG}} g</td><td class="num" data-label="Allowed shortage">{{num .Under}} g</td><td class="num" data-label="In a case">{{.PerCase}}</td><td class="num" data-label="Shelf life">{{.Months}} months</td><td data-label="State">{{template "inuse" .Active}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No packs yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Net weight = litres × density of the oil at 20 °C.</p>
+{{end}}

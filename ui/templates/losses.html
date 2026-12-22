@@ -1,0 +1,15 @@
+{{define "content"}}
+{{$cur := .D.Currency}}
+<div class="page-head"><h1>Losses</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form method="get" class="filters">{{choose .D.F "oil" "Oil" .D.Oils}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>
+<section class="card"><h2>Where the oil went</h2>{{bars .D.Bars}}</section>
+<h2>Refining stages</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Stage</th><th class="num">Times</th><th class="num">Oil in</th><th class="num">FFA removed</th><th class="num">Earth</th><th class="num">Loss</th><th class="num">Expected</th><th class="num">Above expected</th><th class="num">Value</th></tr></thead>
+<tbody>{{range .D.R.Stages}}<tr><td data-label="Stage">{{.Name}}</td><td class="num" data-label="Times">{{.Times}}</td><td class="num" data-label="Oil in">{{num .In}} kg</td><td class="num" data-label="FFA removed">{{num .FFARemoved}} kg</td><td class="num" data-label="Earth">{{if .Earth}}{{num .Earth}} kg{{else}}–{{end}}</td><td class="num" data-label="Loss">{{num .Loss}} kg, {{num .LossPct}}%</td><td class="num" data-label="Expected">{{num .Expected}} kg, {{num .ExpectedPct}}%</td><td class="num{{if gt .Over 0.005}} neg{{end}}" data-label="Above expected">{{num .Over}} kg</td><td class="num" data-label="Value">{{num .OverValue}} {{$cur}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No finished batches in this period.</td></tr>{{end}}</tbody></table></div>
+<h2>By oil</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Oil</th><th class="num">Batches</th><th class="num">Charge</th><th class="num">FFA</th><th class="num">Yield</th><th class="num">Factor</th><th class="num">Not accounted for</th><th class="num">Packed</th><th class="num">Packing loss</th><th class="num">Giveaway</th></tr></thead>
+<tbody>{{range .D.R.Oils}}<tr><td data-label="Oil">{{.Oil.Label}}</td><td class="num" data-label="Batches">{{.Batches}}</td><td class="num" data-label="Charge">{{num .Charge}} kg</td><td class="num" data-label="FFA">{{num .FFA}}%</td><td class="num" data-label="Yield">{{if .Batches}}{{num .Yield}}%{{else}}–{{end}}</td><td class="num" data-label="Factor">{{if .Batches}}{{num .Factor}}{{else}}–{{end}}</td><td class="num" data-label="Not accounted for">{{num .Unknown}} kg</td><td class="num" data-label="Packed">{{num .Litres}} L</td><td class="num" data-label="Packing loss">{{num .PackLoss}} kg, {{num .PackLossPct}}%</td><td class="num" data-label="Giveaway">{{num .Giveaway}} kg</td></tr>
+{{else}}<tr><td colspan="10" class="empty">Nothing was refined or packed in this period.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Batches count on the day they were released or pumped back, lots on the day they were finished. Factor = loss in % ÷ FFA in %, both weighted by the charge.</p>
+{{end}}

@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>Start batch</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "number" "Batch number" "text" "required" "maxlength=30"}}{{choose .D.F "route_id" "Route" .D.Routes "required"}}
+{{choose .D.F "tank_id" "Crude from" .D.Tanks "required"}}{{input .D.F "kg" "Charge, kg" "number" "required" "min=1" "step=any"}}
+{{input .D.F "note" "Note" "text" "maxlength=200"}}
+</div>
+<div class="actions"><button type="submit">Start</button><a class="button ghost" href="/batches">Cancel</a></div>
+</form>
+{{end}}

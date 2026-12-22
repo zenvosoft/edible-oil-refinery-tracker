@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Material balance</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form method="get" class="filters">{{choose .D.F "oil" "Oil" .D.Oils}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table class="stack tight"><thead><tr><th>Tank, kg</th><th>Kind</th><th class="num">Opening</th><th class="num">+ Delivered</th><th class="num">+ From refining</th><th class="num">+ Pumped back</th><th class="num">− Charged, packed</th><th class="num">− Shipped</th><th class="num">± Stock counts</th><th class="num">= Closing</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td data-label="Tank">{{.Name}}</td><td data-label="Kind">{{template "kind" .Kind}}</td>{{template "balrow" .}}</tr>
+{{else}}<tr><td colspan="10" class="empty">No tanks for this choice.</td></tr>{{end}}</tbody>
+<tfoot>{{range .D.Kind}}<tr><td data-label="Sum"><strong>All</strong></td><td data-label="Kind">{{template "kind" .Kind}}</td>{{template "balrow" .}}</tr>{{end}}</tfoot></table></div>
+<p class="hint">Oil that is inside a refining batch is in no tank. It appears again when the batch is released or pumped back.</p>
+{{end}}

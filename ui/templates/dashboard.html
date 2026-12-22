@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$cur := .D.Currency}}{{$t := .D.Total}}
+<div class="page-head"><h1>Plant today</h1>{{if can $ "operator"}}<div class="actions"><a class="button" href="/deliveries/new">Register tanker</a><a class="button ghost" href="/batches/new">Start batch</a><a class="button ghost" href="/runs/new">Start packing</a></div>{{end}}</div>
+<div id="live" data-refresh="30">
+{{if .D.Tanks}}<div class="tanks">{{range .D.Tanks}}{{template "tankcard" .}}{{end}}</div>{{else}}<p class="card empty">No tanks yet. Add the oils, then the tanks, suppliers, a refining route and the packs.</p>{{end}}
+{{if .D.Counts}}<p class="flash">Stock counts that wait for a decision: {{.D.Counts}}. Open the <a href="/tanks">tanks</a>.</p>{{end}}
+<div class="grid two">
+<section class="card"><h2>Tankers on site</h2>{{if .D.Yard}}<table><thead><tr><th>Delivery</th><th>Oil</th><th>Next step</th></tr></thead><tbody>
+{{range .D.Yard}}<tr><td><a href="/deliveries/{{.ID}}">{{.Number}}</a><br><small>{{.Vehicle}}, {{ago .ArrivedAt}}</small></td><td>{{.Oil.Code}}</td><td>{{if eq .State "accepted"}}Discharge, weigh empty{{else if not .Gross}}Weigh full{{else if not .Tested}}Test the sample{{else}}Accept or reject{{end}}</td></tr>{{end}}</tbody></table>{{else}}<p class="empty">No tanker on site.</p>{{end}}</section>
+<section class="card"><h2>In the refinery</h2>{{if .D.Batches}}<table><thead><tr><th>Batch</th><th>Oil</th><th>Now</th><th class="num">kg</th></tr></thead><tbody>
+{{range .D.Batches}}<tr><td><a href="/batches/{{.ID}}">{{.Number}}</a></td><td>{{.Oil.Code}}</td><td>{{if .StageNow}}{{.StageNow}}{{else if .Tested}}Release{{else}}Laboratory{{end}}</td><td class="num">{{num .Result.Out}}</td></tr>{{end}}</tbody></table>{{else}}<p class="empty">No batch in work.</p>{{end}}</section>
+<section class="card"><h2>On the packing lines</h2>{{if .D.Runs}}<table><thead><tr><th>Lot</th><th>Pack</th><th>Line</th><th class="num">Checks</th></tr></thead><tbody>
+{{range .D.Runs}}<tr><td><a href="/runs/{{.ID}}">{{.Lot}}</a></td><td>{{.Pack.Code}}</td><td>{{.Line}}</td><td class="num">{{.Result.Checks}}{{if .Result.Low}} {{badge "bad" "too light"}}{{end}}</td></tr>{{end}}</tbody></table>{{else}}<p class="empty">No line is running.</p>{{end}}</section>
+</div>
+<h2>Last 30 days</h2>
+<div class="stats">
+<div class="stat"><strong>{{if $t.Batches}}{{num $t.Yield}}%{{else}}–{{end}}</strong><span>Refining yield, {{$t.Batches}} finished batches</span></div>
+<div class="stat"><strong>{{num $t.Loss}} kg</strong><span>Refining loss (expected {{num $t.Expected}} kg)</span></div>
+<div class="stat{{if gt $t.Over 0.0}} bad{{end}}"><strong>{{num $t.OverValue}} {{$cur}}</strong><span>Value of the loss above expected</span></div>
+<div class="stat"><strong>{{num $t.Litres}} L</strong><span>Packed in {{$t.Packs}} packs</span></div>
+<div class="stat"><strong>{{num $t.Giveaway}} kg</strong><span>Given away in packs</span></div>
+</div>
+<p class="hint">Yield = output ÷ charge × 100 over all finished batches. Loss = charge − output.</p>
+</div>
+{{end}}

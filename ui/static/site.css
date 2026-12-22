@@ -1,0 +1,52 @@
+/* Styles specific to the refinery tracker. */
+.tanks{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:1rem}
+.tank{display:flex;gap:.8rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8rem;color:inherit;text-decoration:none}
+.tank:hover{border-color:var(--accent)}
+.shell-t{position:relative;flex:none;width:44px;height:64px;border:2px solid #64748b;border-radius:7px;overflow:hidden;background:#f1f4f7}
+.fill{position:absolute;left:0;right:0;bottom:0;background:#a16207}
+.tank.refined .fill{background:#eab308}
+.tank.byproduct .fill{background:#78716c}
+.tank-text{line-height:1.35;font-variant-numeric:tabular-nums;min-width:0}
+.tank small{color:var(--muted)}
+.flowline{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin:0 0 1rem;padding:0}
+.flowline li{background:#fff;border:1px solid var(--line);border-top:5px solid #cbd5e1;padding:.7rem .9rem;border-radius:4px}
+.flowline li.done{border-top-color:var(--accent)}
+.flowline strong,.flowline span{display:block}
+.flowline span{color:var(--muted);font-size:.92rem}
+.public .flowline{max-width:980px;margin:0 auto 4rem}
+.public .flowline li{border-top-color:var(--accent)}
+.findings{border-left:6px solid #d97706}
+.findings ul{margin:0;padding-left:1.2rem}
+h2 .badge,h1 .badge{vertical-align:middle}
+main>h2{margin-top:1.5rem}
+h3{font-size:1rem;margin:0 0 .5rem}
+.neg{color:var(--bad);font-weight:600}
+button.small{padding:.2rem .6rem;font-size:.88rem}
+tr.past td{color:var(--muted);background:#fafbfc}
+tfoot td{background:#f6f8fa;border-top:1px solid var(--line)}
+pre{overflow-x:auto;background:#eef1f4;padding:.8rem;border-radius:6px}
+.checks{display:flex;flex-wrap:wrap;gap:.4rem}
+.checks span{background:#fff;border:1px solid var(--line);border-radius:5px;padding:.15rem .5rem;font-variant-numeric:tabular-nums}
+.checks .low{background:var(--bad-bg);color:var(--bad);border-color:var(--bad);font-weight:600}
+.filters .field{margin:0}
+dl.facts.card{margin-bottom:1rem}
+.tight th{white-space:normal;vertical-align:bottom}
+.tight th,.tight td{padding:.55rem .6rem}
+@media print{.no-print{display:none!important}}
+@media (max-width:700px){
+.stack thead{display:none}
+.stack tr{display:block;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.stack tr:last-child{border-bottom:0}
+.stack td,.stack td.num{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:.6rem;border:0;padding:.2rem .8rem;text-align:left;overflow-wrap:anywhere}
+.stack td::before{content:attr(data-label);color:var(--muted);font-size:.88rem}
+.stack td>*{grid-column:2}
+.stack td::before{grid-column:1}
+.stack td.empty{display:block;text-align:center;padding:1.2rem}
+.stack td>.badge{justify-self:start}
+.filters .field{flex:1 1 45%}
+.filters input,.filters select{width:100%!important}
+.bar{grid-template-columns:1fr max-content}
+.bar-track{grid-column:1/-1;grid-row:2}
+dl.facts{grid-template-columns:1fr;gap:0}
+dl.facts dd{margin-bottom:.5rem}
+}
